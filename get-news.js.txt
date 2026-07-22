@@ -1,0 +1,25 @@
+export default async function handler(req, res) {
+  // Allow Lovable to access this data
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  
+  const url = "https://api.gdeltproject.org/api/v2/tv_chyrons/tv_chyrons?query=(station:CNN%20OR%20station:FOXNEWS%20OR%20station:MSNBC%20OR%20station:BBCNEWS)&mode=livedashboard&format=json";
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    // Clean and format the data for your dashboard
+    const cleanData = data.entries.map(entry => ({
+      station: entry.station,
+      text: entry.text,
+      timestamp: entry.timestamp,
+      color: entry.station === 'FOXNEWS' ? '#cc0000' : 
+             entry.station === 'CNN' ? '#222' : 
+             entry.station === 'MSNBC' ? '#005596' : '#333'
+    }));
+
+    res.status(200).json(cleanData);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch news" });
+  }
+}
